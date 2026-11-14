@@ -1,0 +1,16 @@
+{% extends "blog/base.html" %}
+
+{% block content %}
+    <h2>Tema: {{ topic }}</h2>
+    <h3>Entradas:</h3>
+    <ul>
+        {% for entry in entries %}
+            <li>
+                <p><strong>{{ entry.date_added|date:'d/m/Y H:i' }}</strong></p>
+                <p>{{ entry.text|linebreaks }}</p>
+            </li>
+        {% empty %}
+            <li>No hay entradas para este tema todavía.</li>
+        {% endfor %}
+    </ul>
+{% endblock content %}

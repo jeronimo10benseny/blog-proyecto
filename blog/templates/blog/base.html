@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Blog en Django</title>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'blog:index' %}">Inicio</a> |
+        <a href="{% url 'blog:topics' %}">Temas</a> |
+        <a href="/admin/">Panel Admin</a>
+    </nav>
+    <hr>
+
+    {% block content %}{% endblock content %}
+</body>
+</html>
