@@ -1,12 +1,20 @@
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 
-from .models import Topic
+from .forms import PostForm
+from .models import Post, Topic
 
 
 def index(request):
-    """La página de inicio para el blog."""
-    return render(request, "blog/index.html")
+    """Muestra la página principal del blog."""
+    recent_posts = Post.objects.select_related("author")[:5]
+
+    context = {
+        "recent_posts": recent_posts,
+    }
+
+    return render(request, "blog/index.html", context)
 
 
 def topics(request):
@@ -22,7 +30,7 @@ def topics(request):
 
 def topic(request, topic_id):
     """Muestra un tema y todas sus entradas."""
-    topic = Topic.objects.get(id=topic_id)
+    topic = get_object_or_404(Topic, id=topic_id)
     entries = topic.entry_set.order_by("-date_added")
 
     context = {
@@ -31,3 +39,118 @@ def topic(request, topic_id):
     }
 
     return render(request, "blog/topic.html", context)
+
+
+def post_list(request):
+    """Muestra todas las publicaciones."""
+    posts = Post.objects.select_related("author").all()
+
+    context = {
+        "posts": posts,
+    }
+
+    return render(request, "blog/post_list.html", context)
+
+
+def post_detail(request, post_id):
+    """Muestra una publicación individual."""
+    post = get_object_or_404(
+        Post.objects.select_related("author"),
+        id=post_id,
+    )
+
+    context = {
+        "post": post,
+    }
+
+    return render(request, "blog/post_detail.html", context)
+
+
+@login_required
+def post_create(request):
+    """Permite crear una publicación."""
+    if request.method == "POST":
+        form = PostForm(
+            request.POST,
+            request.FILES,
+        )
+
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+
+            return redirect(
+                "blog:post_detail",
+                post_id=post.id,
+            )
+    else:
+        form = PostForm()
+
+    context = {
+        "form": form,
+        "page_title": "Crear publicación",
+        "submit_text": "Publicar",
+    }
+
+    return render(request, "blog/post_form.html", context)
+
+
+@login_required
+def post_update(request, post_id):
+    """Permite editar una publicación propia."""
+    post = get_object_or_404(
+        Post,
+        id=post_id,
+        author=request.user,
+    )
+
+    if request.method == "POST":
+        form = PostForm(
+            request.POST,
+            request.FILES,
+            instance=post,
+        )
+
+        if form.is_valid():
+            form.save()
+
+            return redirect(
+                "blog:post_detail",
+                post_id=post.id,
+            )
+    else:
+        form = PostForm(instance=post)
+
+    context = {
+        "form": form,
+        "post": post,
+        "page_title": "Editar publicación",
+        "submit_text": "Guardar cambios",
+    }
+
+    return render(request, "blog/post_form.html", context)
+
+
+@login_required
+def post_delete(request, post_id):
+    """Permite eliminar una publicación propia."""
+    post = get_object_or_404(
+        Post,
+        id=post_id,
+        author=request.user,
+    )
+
+    if request.method == "POST":
+        post.delete()
+        return redirect("blog:post_list")
+
+    context = {
+        "post": post,
+    }
+
+    return render(
+        request,
+        "blog/post_confirm_delete.html",
+        context,
+    )

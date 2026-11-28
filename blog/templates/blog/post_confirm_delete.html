@@ -1,0 +1,26 @@
+{% extends "blog/base.html" %}
+
+{% block content %}
+  <h1>Eliminar publicación</h1>
+
+  <p>
+    ¿Confirmás que querés eliminar
+    <strong>{{ post.title }}</strong>?
+  </p>
+
+  <p>Esta acción no se puede deshacer.</p>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <button type="submit">
+      Sí, eliminar
+    </button>
+  </form>
+
+  <p>
+    <a href="{% url 'blog:post_detail' post.id %}">
+      Cancelar
+    </a>
+  </p>
+{% endblock content %}
