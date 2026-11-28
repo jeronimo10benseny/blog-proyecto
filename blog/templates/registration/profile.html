@@ -1,0 +1,21 @@
+{% extends "blog/base.html" %}
+
+{% block content %}
+  <h1>Mi perfil</h1>
+
+  <p>
+    <strong>Usuario:</strong>
+    {{ user.username }}
+  </p>
+
+  <p>
+    <strong>Correo electrónico:</strong>
+    {{ user.email|default:"No informado" }}
+  </p>
+
+  <p>
+    <a href="{% url 'blog:post_list' %}">
+      Volver a publicaciones
+    </a>
+  </p>
+{% endblock content %}

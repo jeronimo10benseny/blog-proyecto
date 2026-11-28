@@ -1,4 +1,6 @@
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -154,3 +156,35 @@ def post_delete(request, post_id):
         "blog/post_confirm_delete.html",
         context,
     )
+
+def register(request):
+    """Permite registrar un nuevo usuario."""
+    if request.user.is_authenticated:
+        return redirect("blog:post_list")
+
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+
+            return redirect("blog:post_list")
+    else:
+        form = UserCreationForm()
+
+    context = {
+        "form": form,
+    }
+
+    return render(
+        request,
+        "registration/register.html",
+        context,
+    )
+
+
+@login_required
+def profile(request):
+    """Muestra la información básica del usuario autenticado."""
+    return render(request, "registration/profile.html")

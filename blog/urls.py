@@ -34,4 +34,14 @@ urlpatterns = [
         views.post_delete,
         name="post_delete",
     ),
+        path(
+        "registro/",
+        views.register,
+        name="register",
+    ),
+    path(
+        "perfil/",
+        views.profile,
+        name="profile",
+    ),
 ]
