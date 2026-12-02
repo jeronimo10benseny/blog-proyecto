@@ -1,10 +1,9 @@
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import PostForm
+from .forms import PostForm, RegisterForm
 from .models import Post, Topic
 
 
@@ -25,7 +24,9 @@ def topics(request):
         cantidad_entries=Count("entry")
     ).order_by("date_added")
 
-    context = {"topics": topics}
+    context = {
+        "topics": topics,
+    }
 
     return render(request, "blog/topics.html", context)
 
@@ -157,13 +158,14 @@ def post_delete(request, post_id):
         context,
     )
 
+
 def register(request):
-    """Permite registrar un nuevo usuario."""
+    """Permite registrar un usuario y abrir su sesión."""
     if request.user.is_authenticated:
         return redirect("blog:post_list")
 
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = RegisterForm(request.POST)
 
         if form.is_valid():
             user = form.save()
@@ -171,7 +173,7 @@ def register(request):
 
             return redirect("blog:post_list")
     else:
-        form = UserCreationForm()
+        form = RegisterForm()
 
     context = {
         "form": form,
@@ -186,5 +188,5 @@ def register(request):
 
 @login_required
 def profile(request):
-    """Muestra la información básica del usuario autenticado."""
+    """Muestra información básica del usuario autenticado."""
     return render(request, "registration/profile.html")
