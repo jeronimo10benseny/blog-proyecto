@@ -1,15 +1,20 @@
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import PostForm, RegisterForm
-from .models import Post, Topic
+from .forms import PostForm, ProfileForm, RegisterForm
+from .models import Post, Profile, Topic
 
 
 def index(request):
-    """Muestra la página principal del blog."""
-    recent_posts = Post.objects.select_related("author")[:5]
+    """Muestra la página principal con publicaciones recientes."""
+    recent_posts = (
+        Post.objects
+        .select_related("author")
+        .all()[:5]
+    )
 
     context = {
         "recent_posts": recent_posts,
@@ -19,10 +24,12 @@ def index(request):
 
 
 def topics(request):
-    """Muestra todos los temas con su cantidad de entradas."""
-    topics = Topic.objects.annotate(
-        cantidad_entries=Count("entry")
-    ).order_by("date_added")
+    """Muestra los temas con su cantidad de entradas."""
+    topics = (
+        Topic.objects
+        .annotate(cantidad_entries=Count("entry"))
+        .order_by("date_added")
+    )
 
     context = {
         "topics": topics,
@@ -33,26 +40,57 @@ def topics(request):
 
 def topic(request, topic_id):
     """Muestra un tema y todas sus entradas."""
-    topic = get_object_or_404(Topic, id=topic_id)
-    entries = topic.entry_set.order_by("-date_added")
+    topic = get_object_or_404(
+        Topic,
+        id=topic_id,
+    )
+
+    entries = topic.entry_set.order_by(
+        "-date_added"
+    )
 
     context = {
         "topic": topic,
         "entries": entries,
     }
 
-    return render(request, "blog/topic.html", context)
+    return render(
+        request,
+        "blog/topic.html",
+        context,
+    )
 
 
 def post_list(request):
-    """Muestra todas las publicaciones."""
-    posts = Post.objects.select_related("author").all()
+    """Muestra y permite buscar publicaciones."""
+    posts = (
+        Post.objects
+        .select_related("author")
+        .all()
+    )
+
+    search = request.GET.get(
+        "q",
+        "",
+    ).strip()
+
+    if search:
+        posts = posts.filter(
+            Q(title__icontains=search)
+            | Q(content__icontains=search)
+            | Q(author__username__icontains=search)
+        )
 
     context = {
         "posts": posts,
+        "search": search,
     }
 
-    return render(request, "blog/post_list.html", context)
+    return render(
+        request,
+        "blog/post_list.html",
+        context,
+    )
 
 
 def post_detail(request, post_id):
@@ -66,7 +104,11 @@ def post_detail(request, post_id):
         "post": post,
     }
 
-    return render(request, "blog/post_detail.html", context)
+    return render(
+        request,
+        "blog/post_detail.html",
+        context,
+    )
 
 
 @login_required
@@ -83,6 +125,11 @@ def post_create(request):
             post.author = request.user
             post.save()
 
+            messages.success(
+                request,
+                "La publicación fue creada correctamente.",
+            )
+
             return redirect(
                 "blog:post_detail",
                 post_id=post.id,
@@ -96,7 +143,11 @@ def post_create(request):
         "submit_text": "Publicar",
     }
 
-    return render(request, "blog/post_form.html", context)
+    return render(
+        request,
+        "blog/post_form.html",
+        context,
+    )
 
 
 @login_required
@@ -118,6 +169,11 @@ def post_update(request, post_id):
         if form.is_valid():
             form.save()
 
+            messages.success(
+                request,
+                "Los cambios fueron guardados correctamente.",
+            )
+
             return redirect(
                 "blog:post_detail",
                 post_id=post.id,
@@ -132,7 +188,11 @@ def post_update(request, post_id):
         "submit_text": "Guardar cambios",
     }
 
-    return render(request, "blog/post_form.html", context)
+    return render(
+        request,
+        "blog/post_form.html",
+        context,
+    )
 
 
 @login_required
@@ -146,6 +206,12 @@ def post_delete(request, post_id):
 
     if request.method == "POST":
         post.delete()
+
+        messages.success(
+            request,
+            "La publicación fue eliminada.",
+        )
+
         return redirect("blog:post_list")
 
     context = {
@@ -160,7 +226,7 @@ def post_delete(request, post_id):
 
 
 def register(request):
-    """Permite registrar un usuario y abrir su sesión."""
+    """Registra un usuario e inicia su sesión."""
     if request.user.is_authenticated:
         return redirect("blog:post_list")
 
@@ -169,7 +235,17 @@ def register(request):
 
         if form.is_valid():
             user = form.save()
+
+            Profile.objects.get_or_create(
+                user=user
+            )
+
             login(request, user)
+
+            messages.success(
+                request,
+                "Tu cuenta fue creada correctamente.",
+            )
 
             return redirect("blog:post_list")
     else:
@@ -188,5 +264,61 @@ def register(request):
 
 @login_required
 def profile(request):
-    """Muestra información básica del usuario autenticado."""
-    return render(request, "registration/profile.html")
+    """Muestra el perfil del usuario autenticado."""
+    user_profile, created = (
+        Profile.objects.get_or_create(
+            user=request.user
+        )
+    )
+
+    context = {
+        "profile": user_profile,
+    }
+
+    return render(
+        request,
+        "registration/profile.html",
+        context,
+    )
+
+
+@login_required
+def profile_update(request):
+    """Permite editar el perfil del usuario autenticado."""
+    user_profile, created = (
+        Profile.objects.get_or_create(
+            user=request.user
+        )
+    )
+
+    if request.method == "POST":
+        form = ProfileForm(
+            request.POST,
+            request.FILES,
+            instance=user_profile,
+        )
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Tu perfil fue actualizado correctamente.",
+            )
+
+            return redirect("blog:profile")
+    else:
+        form = ProfileForm(
+            instance=user_profile
+        )
+
+    context = {
+        "form": form,
+        "profile": user_profile,
+    }
+
+    return render(
+        request,
+        "registration/profile_form.html",
+        context,
+    )

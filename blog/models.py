@@ -16,7 +16,10 @@ class Topic(models.Model):
 class Entry(models.Model):
     """Una entrada o artículo específico vinculado a un Topic."""
 
-    topic = models.ForeignKey(Topic, on_delete=models.CASCADE)
+    topic = models.ForeignKey(
+        Topic,
+        on_delete=models.CASCADE,
+    )
     text = models.TextField()
     date_added = models.DateTimeField(auto_now_add=True)
 
@@ -27,13 +30,17 @@ class Entry(models.Model):
         """Devuelve los primeros 50 caracteres de la entrada."""
         if len(self.text) > 50:
             return f"{self.text[:50]}..."
+
         return self.text
 
 
 class Post(models.Model):
     """Una publicación del blog creada por un usuario."""
 
-    title = models.CharField("título", max_length=200)
+    title = models.CharField(
+        "título",
+        max_length=200,
+    )
     content = models.TextField("contenido")
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -62,3 +69,30 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Profile(models.Model):
+    """Información adicional asociada a un usuario."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile",
+    )
+    biography = models.TextField(
+        "biografía",
+        blank=True,
+    )
+    website = models.URLField(
+        "sitio web",
+        blank=True,
+    )
+    avatar = models.ImageField(
+        "avatar",
+        upload_to="avatars/",
+        blank=True,
+        null=True,
+    )
+
+    def __str__(self):
+        return f"Perfil de {self.user.username}"

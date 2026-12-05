@@ -6,14 +6,26 @@ from . import views
 app_name = "blog"
 
 urlpatterns = [
-    path("", views.index, name="index"),
-    path("topics/", views.topics, name="topics"),
+    path(
+        "",
+        views.index,
+        name="index",
+    ),
+    path(
+        "topics/",
+        views.topics,
+        name="topics",
+    ),
     path(
         "topics/<int:topic_id>/",
         views.topic,
         name="topic",
     ),
-    path("posts/", views.post_list, name="post_list"),
+    path(
+        "posts/",
+        views.post_list,
+        name="post_list",
+    ),
     path(
         "posts/nuevo/",
         views.post_create,
@@ -34,7 +46,7 @@ urlpatterns = [
         views.post_delete,
         name="post_delete",
     ),
-        path(
+    path(
         "registro/",
         views.register,
         name="register",
@@ -43,5 +55,10 @@ urlpatterns = [
         "perfil/",
         views.profile,
         name="profile",
+    ),
+    path(
+        "perfil/editar/",
+        views.profile_update,
+        name="profile_update",
     ),
 ]

@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
-from .models import Post
+from .models import Post, Profile
 
 
 class PostForm(forms.ModelForm):
@@ -79,3 +79,50 @@ class RegisterForm(UserCreationForm):
             user.save()
 
         return user
+
+
+class ProfileForm(forms.ModelForm):
+    """Formulario para editar la información adicional del perfil."""
+
+    class Meta:
+        model = Profile
+        fields = (
+            "biography",
+            "website",
+            "avatar",
+        )
+        widgets = {
+            "biography": forms.Textarea(
+                attrs={
+                    "rows": 5,
+                    "placeholder": "Contá algo sobre vos",
+                }
+            ),
+            "website": forms.URLInput(
+                attrs={
+                    "placeholder": "https://ejemplo.com",
+                }
+            ),
+        }
+
+    def clean_biography(self):
+        """Limpia espacios y limita la extensión de la biografía."""
+        biography = self.cleaned_data["biography"].strip()
+
+        if len(biography) > 500:
+            raise forms.ValidationError(
+                "La biografía no puede superar los 500 caracteres."
+            )
+
+        return biography
+
+    def clean_avatar(self):
+        """Limita el avatar a imágenes de hasta 3 MB."""
+        avatar = self.cleaned_data.get("avatar")
+
+        if avatar and avatar.size > 3 * 1024 * 1024:
+            raise forms.ValidationError(
+                "El avatar no puede superar los 3 MB."
+            )
+
+        return avatar
