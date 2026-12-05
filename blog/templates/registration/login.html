@@ -1,30 +1,85 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  Iniciar sesión · Bitácora Django
+{% endblock title %}
+
 {% block content %}
-  <h1>Iniciar sesión</h1>
+  <header class="page-header">
+    <p class="eyebrow">
+      Acceso de usuarios
+    </p>
 
-  {% if form.errors %}
-    <p>El usuario o la contraseña no son correctos.</p>
-  {% endif %}
+    <h1 class="page-title">
+      Iniciar sesión
+    </h1>
 
-  <form method="post">
-    {% csrf_token %}
+    <p class="page-description">
+      Ingresá tus credenciales para crear publicaciones
+      y gestionar tu contenido.
+    </p>
+  </header>
 
-    {{ form.as_p }}
-
-    {% if next %}
-      <input type="hidden" name="next" value="{{ next }}">
+  <section class="form-card">
+    {% if form.non_field_errors %}
+      <div class="alert error">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
     {% endif %}
 
-    <button type="submit">
-      Iniciar sesión
-    </button>
-  </form>
+    <form method="post" novalidate>
+      {% csrf_token %}
 
-  <p>
-    ¿Todavía no tenés una cuenta?
-    <a href="{% url 'blog:register' %}">
-      Registrate
-    </a>
-  </p>
+      {% for field in form %}
+        <div class="form-group">
+          <label
+            class="form-label"
+            for="{{ field.id_for_label }}"
+          >
+            {{ field.label }}
+          </label>
+
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="form-help">
+              {{ field.help_text|safe }}
+            </small>
+          {% endif %}
+
+          {% for error in field.errors %}
+            <p class="form-error">
+              {{ error }}
+            </p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      {% if next %}
+        <input
+          type="hidden"
+          name="next"
+          value="{{ next }}"
+        >
+      {% endif %}
+
+      <div class="actions">
+        <button
+          class="button button-primary"
+          type="submit"
+        >
+          Iniciar sesión
+        </button>
+
+        <a
+          class="button button-secondary"
+          href="{% url 'blog:register' %}"
+        >
+          Crear una cuenta
+        </a>
+      </div>
+    </form>
+  </section>
 {% endblock content %}

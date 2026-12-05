@@ -1,18 +1,68 @@
 {% extends "blog/base.html" %}
 
-{% block content %}
-  <p>Temas</p>
+{% block title %}
+  Temas · Bitácora Django
+{% endblock title %}
 
-  <ul>
-    {% for topic in topics %}
-      <li>
-        <a href="{% url 'blog:topic' topic.id %}">
-          {{ topic.text }}
-        </a>
-        — {{ topic.cantidad_entries }} entrada{{ topic.cantidad_entries|pluralize }}
-      </li>
-    {% empty %}
-      <li>No hay temas agregados todavía.</li>
-    {% endfor %}
-  </ul>
+{% block content %}
+  <header class="page-header">
+    <p class="eyebrow">
+      Registro de aprendizaje
+    </p>
+
+    <h1 class="page-title">
+      Temas
+    </h1>
+
+    <p class="page-description">
+      Explorá las categorías de aprendizaje y las entradas
+      asociadas a cada una.
+    </p>
+  </header>
+
+  {% if topics %}
+    <div class="card-grid">
+      {% for topic in topics %}
+        <article class="card">
+          <p class="eyebrow">
+            Categoría
+          </p>
+
+          <h2 class="card-title">
+            <a href="{% url 'blog:topic' topic.id %}">
+              {{ topic.text }}
+            </a>
+          </h2>
+
+          <p class="card-meta">
+            Creado el {{ topic.date_added|date:"d/m/Y" }}
+          </p>
+
+          <p class="card-text">
+            {{ topic.cantidad_entries }}
+            entrada{{ topic.cantidad_entries|pluralize }}
+            asociada{{ topic.cantidad_entries|pluralize }}.
+          </p>
+
+          <div class="actions">
+            <a
+              class="button button-secondary"
+              href="{% url 'blog:topic' topic.id %}"
+            >
+              Ver entradas
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state">
+      <h2>Todavía no hay temas</h2>
+
+      <p>
+        Los temas creados desde el panel administrativo
+        aparecerán en esta sección.
+      </p>
+    </section>
+  {% endif %}
 {% endblock content %}

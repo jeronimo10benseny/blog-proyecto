@@ -1,7 +1,117 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  Inicio · Bitácora Django
+{% endblock title %}
+
 {% block content %}
-    <h1>Bienvenido a mi Blog</h1>
-    <p>Proyecto desarrollado con Python y Django.</p>
-    <p><a href="{% url 'blog:topics' %}">Ver todos los temas &rarr;</a></p>
+  <section class="page-header">
+    <p class="eyebrow">
+      Python · Django · Desarrollo web
+    </p>
+
+    <h1 class="page-title">
+      Una bitácora para compartir ideas, aprendizajes y proyectos.
+    </h1>
+
+    <p class="page-description">
+      Este blog fue desarrollado con Django e integra publicaciones,
+      imágenes, usuarios, autenticación, perfiles y búsqueda.
+    </p>
+
+    <div class="actions">
+      <a
+        class="button button-primary"
+        href="{% url 'blog:post_list' %}"
+      >
+        Explorar publicaciones
+      </a>
+
+      {% if user.is_authenticated %}
+        <a
+          class="button button-secondary"
+          href="{% url 'blog:post_create' %}"
+        >
+          Crear publicación
+        </a>
+      {% else %}
+        <a
+          class="button button-secondary"
+          href="{% url 'blog:register' %}"
+        >
+          Crear una cuenta
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section aria-labelledby="recent-posts-title">
+    <div class="page-header">
+      <p class="eyebrow">
+        Contenido reciente
+      </p>
+
+      <h2 id="recent-posts-title">
+        Últimas publicaciones
+      </h2>
+    </div>
+
+    {% if recent_posts %}
+      <div class="card-grid">
+        {% for post in recent_posts %}
+          <article class="card">
+            {% if post.image %}
+              <img
+                class="card-image"
+                src="{{ post.image.url }}"
+                alt="Imagen de la publicación {{ post.title }}"
+              >
+            {% endif %}
+
+            <p class="card-meta">
+              {{ post.author.username }}
+              ·
+              {{ post.created_at|date:"d/m/Y" }}
+            </p>
+
+            <h3 class="card-title">
+              <a href="{% url 'blog:post_detail' post.id %}">
+                {{ post.title }}
+              </a>
+            </h3>
+
+            <p class="card-text">
+              {{ post.content|truncatewords:28 }}
+            </p>
+
+            <div class="actions">
+              <a
+                class="button button-secondary"
+                href="{% url 'blog:post_detail' post.id %}"
+              >
+                Leer publicación
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>Todavía no hay publicaciones</h2>
+
+        <p>
+          El blog está listo para recibir su primer contenido.
+        </p>
+
+        {% if user.is_authenticated %}
+          <a
+            class="button button-primary"
+            href="{% url 'blog:post_create' %}"
+          >
+            Crear la primera publicación
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
 {% endblock content %}

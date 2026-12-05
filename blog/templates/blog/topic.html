@@ -1,16 +1,55 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  {{ topic.text }} · Bitácora Django
+{% endblock title %}
+
 {% block content %}
-    <h2>Tema: {{ topic }}</h2>
-    <h3>Entradas:</h3>
-    <ul>
-        {% for entry in entries %}
-            <li>
-                <p><strong>{{ entry.date_added|date:'d/m/Y H:i' }}</strong></p>
-                <p>{{ entry.text|linebreaks }}</p>
-            </li>
-        {% empty %}
-            <li>No hay entradas para este tema todavía.</li>
-        {% endfor %}
-    </ul>
+  <header class="page-header">
+    <p class="eyebrow">
+      Tema de aprendizaje
+    </p>
+
+    <h1 class="page-title">
+      {{ topic.text }}
+    </h1>
+
+    <p class="page-description">
+      Entradas registradas dentro de esta categoría.
+    </p>
+  </header>
+
+  {% if entries %}
+    <div class="card-grid">
+      {% for entry in entries %}
+        <article class="card">
+          <p class="card-meta">
+            {{ entry.date_added|date:"d/m/Y H:i" }}
+          </p>
+
+          <div class="card-text">
+            {{ entry.text|linebreaks }}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state">
+      <h2>No hay entradas para este tema</h2>
+
+      <p>
+        Cuando se registre contenido relacionado,
+        aparecerá en esta página.
+      </p>
+    </section>
+  {% endif %}
+
+  <div class="actions">
+    <a
+      class="button button-secondary"
+      href="{% url 'blog:topics' %}"
+    >
+      Volver a temas
+    </a>
+  </div>
 {% endblock content %}

@@ -1,0 +1,86 @@
+{% extends "blog/base.html" %}
+
+{% block title %}
+  Editar perfil · Bitácora Django
+{% endblock title %}
+
+{% block content %}
+  <header class="page-header">
+    <p class="eyebrow">
+      Información personal
+    </p>
+
+    <h1 class="page-title">
+      Editar perfil
+    </h1>
+
+    <p class="page-description">
+      Actualizá tu biografía, sitio web y avatar.
+    </p>
+  </header>
+
+  <section class="form-card">
+    {% if profile.avatar %}
+      <img
+        class="avatar"
+        src="{{ profile.avatar.url }}"
+        alt="Avatar actual de {{ user.username }}"
+      >
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      <div class="alert error">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <form
+      method="post"
+      enctype="multipart/form-data"
+      novalidate
+    >
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label
+            class="form-label"
+            for="{{ field.id_for_label }}"
+          >
+            {{ field.label }}
+          </label>
+
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="form-help">
+              {{ field.help_text|safe }}
+            </small>
+          {% endif %}
+
+          {% for error in field.errors %}
+            <p class="form-error">
+              {{ error }}
+            </p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="actions">
+        <button
+          class="button button-primary"
+          type="submit"
+        >
+          Guardar perfil
+        </button>
+
+        <a
+          class="button button-secondary"
+          href="{% url 'blog:profile' %}"
+        >
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </section>
+{% endblock content %}

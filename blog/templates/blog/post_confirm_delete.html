@@ -1,26 +1,52 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  Eliminar publicación · Bitácora Django
+{% endblock title %}
+
 {% block content %}
-  <h1>Eliminar publicación</h1>
+  <header class="page-header">
+    <p class="eyebrow">
+      Acción irreversible
+    </p>
 
-  <p>
-    ¿Confirmás que querés eliminar
-    <strong>{{ post.title }}</strong>?
-  </p>
+    <h1 class="page-title">
+      Eliminar publicación
+    </h1>
 
-  <p>Esta acción no se puede deshacer.</p>
+    <p class="page-description">
+      Revisá la información antes de confirmar.
+    </p>
+  </header>
 
-  <form method="post">
-    {% csrf_token %}
+  <section class="form-card">
+    <h2>
+      ¿Querés eliminar “{{ post.title }}”?
+    </h2>
 
-    <button type="submit">
-      Sí, eliminar
-    </button>
-  </form>
+    <p>
+      Esta acción eliminará definitivamente la publicación
+      y no se puede deshacer.
+    </p>
 
-  <p>
-    <a href="{% url 'blog:post_detail' post.id %}">
-      Cancelar
-    </a>
-  </p>
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="actions">
+        <button
+          class="button button-danger"
+          type="submit"
+        >
+          Sí, eliminar publicación
+        </button>
+
+        <a
+          class="button button-secondary"
+          href="{% url 'blog:post_detail' post.id %}"
+        >
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </section>
 {% endblock content %}

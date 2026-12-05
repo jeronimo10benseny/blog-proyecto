@@ -1,22 +1,77 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  Crear cuenta · Bitácora Django
+{% endblock title %}
+
 {% block content %}
-  <h1>Crear cuenta</h1>
+  <header class="page-header">
+    <p class="eyebrow">
+      Nueva cuenta
+    </p>
 
-  <form method="post">
-    {% csrf_token %}
+    <h1 class="page-title">
+      Registrarse
+    </h1>
 
-    {{ form.as_p }}
+    <p class="page-description">
+      Creá una cuenta para publicar contenido,
+      cargar imágenes y personalizar tu perfil.
+    </p>
+  </header>
 
-    <button type="submit">
-      Registrarme
-    </button>
-  </form>
+  <section class="form-card">
+    {% if form.non_field_errors %}
+      <div class="alert error">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
 
-  <p>
-    ¿Ya tenés una cuenta?
-    <a href="{% url 'login' %}">
-      Iniciar sesión
-    </a>
-  </p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label
+            class="form-label"
+            for="{{ field.id_for_label }}"
+          >
+            {{ field.label }}
+          </label>
+
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="form-help">
+              {{ field.help_text|safe }}
+            </small>
+          {% endif %}
+
+          {% for error in field.errors %}
+            <p class="form-error">
+              {{ error }}
+            </p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="actions">
+        <button
+          class="button button-primary"
+          type="submit"
+        >
+          Crear cuenta
+        </button>
+
+        <a
+          class="button button-secondary"
+          href="{% url 'login' %}"
+        >
+          Ya tengo una cuenta
+        </a>
+      </div>
+    </form>
+  </section>
 {% endblock content %}

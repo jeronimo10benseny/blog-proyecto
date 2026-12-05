@@ -1,42 +1,69 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  {{ post.title }} · Bitácora Django
+{% endblock title %}
+
 {% block content %}
   <article>
-    <h1>{{ post.title }}</h1>
+    <header class="page-header">
+      <p class="eyebrow">
+        Publicación
+      </p>
 
-    <p>
-      Por {{ post.author.username }}
-      · {{ post.created_at|date:"d/m/Y H:i" }}
-    </p>
+      <h1 class="page-title">
+        {{ post.title }}
+      </h1>
+
+      <p class="page-description">
+        Por
+        <strong>{{ post.author.username }}</strong>
+        ·
+        Publicado el {{ post.created_at|date:"d/m/Y H:i" }}
+
+        {% if post.updated_at != post.created_at %}
+          · Actualizado el {{ post.updated_at|date:"d/m/Y H:i" }}
+        {% endif %}
+      </p>
+    </header>
 
     {% if post.image %}
       <img
+        class="card-image"
         src="{{ post.image.url }}"
-        alt="Imagen de {{ post.title }}"
-        style="max-width: 600px; width: 100%; height: auto;"
+        alt="Imagen de la publicación {{ post.title }}"
       >
     {% endif %}
 
-    <div>
-      {{ post.content|linebreaks }}
+    <section class="card">
+      <div class="card-text">
+        {{ post.content|linebreaks }}
+      </div>
+    </section>
+
+    <div class="actions">
+      <a
+        class="button button-secondary"
+        href="{% url 'blog:post_list' %}"
+      >
+        Volver a publicaciones
+      </a>
+
+      {% if user == post.author %}
+        <a
+          class="button button-primary"
+          href="{% url 'blog:post_update' post.id %}"
+        >
+          Editar publicación
+        </a>
+
+        <a
+          class="button button-danger"
+          href="{% url 'blog:post_delete' post.id %}"
+        >
+          Eliminar publicación
+        </a>
+      {% endif %}
     </div>
   </article>
-
-  {% if user == post.author %}
-    <p>
-      <a href="{% url 'blog:post_update' post.id %}">
-        Editar publicación
-      </a>
-      |
-      <a href="{% url 'blog:post_delete' post.id %}">
-        Eliminar publicación
-      </a>
-    </p>
-  {% endif %}
-
-  <p>
-    <a href="{% url 'blog:post_list' %}">
-      Volver a publicaciones
-    </a>
-  </p>
 {% endblock content %}

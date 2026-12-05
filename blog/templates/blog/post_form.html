@@ -1,21 +1,87 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  {{ page_title }} · Bitácora Django
+{% endblock title %}
+
 {% block content %}
-  <h1>{{ page_title }}</h1>
+  <header class="page-header">
+    <p class="eyebrow">
+      Gestión de contenido
+    </p>
 
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
+    <h1 class="page-title">
+      {{ page_title }}
+    </h1>
 
-    {{ form.as_p }}
+    <p class="page-description">
+      Completá los campos del formulario. La imagen es opcional.
+    </p>
+  </header>
 
-    <button type="submit">
-      {{ submit_text }}
-    </button>
-  </form>
+  <section class="form-card">
+    {% if form.non_field_errors %}
+      <div class="alert error">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
 
-  <p>
-    <a href="{% url 'blog:post_list' %}">
-      Cancelar
-    </a>
-  </p>
+    <form
+      method="post"
+      enctype="multipart/form-data"
+      novalidate
+    >
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label
+            class="form-label"
+            for="{{ field.id_for_label }}"
+          >
+            {{ field.label }}
+          </label>
+
+          {{ field }}
+
+          {% if field.help_text %}
+            <small class="form-help">
+              {{ field.help_text|safe }}
+            </small>
+          {% endif %}
+
+          {% for error in field.errors %}
+            <p class="form-error">
+              {{ error }}
+            </p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="actions">
+        <button
+          class="button button-primary"
+          type="submit"
+        >
+          {{ submit_text }}
+        </button>
+
+        {% if post %}
+          <a
+            class="button button-secondary"
+            href="{% url 'blog:post_detail' post.id %}"
+          >
+            Cancelar
+          </a>
+        {% else %}
+          <a
+            class="button button-secondary"
+            href="{% url 'blog:post_list' %}"
+          >
+            Cancelar
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
 {% endblock content %}

@@ -1,21 +1,114 @@
 {% extends "blog/base.html" %}
 
+{% block title %}
+  Mi perfil · Bitácora Django
+{% endblock title %}
+
 {% block content %}
-  <h1>Mi perfil</h1>
+  <header class="page-header">
+    <p class="eyebrow">
+      Cuenta personal
+    </p>
 
-  <p>
-    <strong>Usuario:</strong>
-    {{ user.username }}
-  </p>
+    <h1 class="page-title">
+      Mi perfil
+    </h1>
 
-  <p>
-    <strong>Correo electrónico:</strong>
-    {{ user.email|default:"No informado" }}
-  </p>
+    <p class="page-description">
+      Administrá tu información pública y la seguridad
+      de tu cuenta.
+    </p>
+  </header>
 
-  <p>
-    <a href="{% url 'blog:post_list' %}">
-      Volver a publicaciones
-    </a>
-  </p>
+  <section class="card profile-layout">
+    <div>
+      {% if profile.avatar %}
+        <img
+          class="avatar"
+          src="{{ profile.avatar.url }}"
+          alt="Avatar de {{ user.username }}"
+        >
+      {% else %}
+        <div
+          class="avatar"
+          aria-label="Avatar predeterminado"
+        >
+          {{ user.username|first }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <p class="eyebrow">
+        Usuario
+      </p>
+
+      <h2 class="card-title">
+        {{ user.username }}
+      </h2>
+
+      <p>
+        <strong>Correo electrónico:</strong>
+
+        {% if user.email %}
+          {{ user.email }}
+        {% else %}
+          No informado
+        {% endif %}
+      </p>
+
+      <p>
+        <strong>Biografía:</strong>
+      </p>
+
+      {% if profile.biography %}
+        <p>{{ profile.biography|linebreaksbr }}</p>
+      {% else %}
+        <p class="card-meta">
+          Todavía no añadiste una biografía.
+        </p>
+      {% endif %}
+
+      {% if profile.website %}
+        <p>
+          <strong>Sitio web:</strong>
+
+          <a
+            href="{{ profile.website }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ profile.website }}
+          </a>
+        </p>
+      {% else %}
+        <p class="card-meta">
+          No hay un sitio web informado.
+        </p>
+      {% endif %}
+
+      <div class="actions">
+        <a
+          class="button button-primary"
+          href="{% url 'blog:profile_update' %}"
+        >
+          Editar perfil
+        </a>
+
+        <a
+          class="button button-secondary"
+          href="{% url 'password_change' %}"
+        >
+          Cambiar contraseña
+        </a>
+
+        <a
+          class="button button-secondary"
+          href="{% url 'blog:post_list' %}"
+        >
+          Ver publicaciones
+        </a>
+      </div>
+    </div>
+  </section>
 {% endblock content %}
